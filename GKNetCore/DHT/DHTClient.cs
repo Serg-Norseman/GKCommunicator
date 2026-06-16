@@ -31,13 +31,13 @@ namespace GKNet.DHT
 {
     public sealed class DHTClient : UDPSocket
     {
-        private static readonly long NODES_UPDATE_TIME = TimeSpan.FromMinutes(1).Ticks;
-        private static readonly TimeSpan GetPeersRange = TimeSpan.FromMinutes(1);
+        private static readonly long NODES_UPDATE_TIME = TimeSpan.FromMinutes(5).Ticks;
+        private static readonly TimeSpan GetPeersRange = TimeSpan.FromSeconds(30);
         private static readonly TimeSpan AnnounceLife = TimeSpan.FromMinutes(10); // in question, from articles
-        private static readonly long KTABLE_REFRESH_TIME = TimeSpan.FromMinutes(1).Ticks;
+        private static readonly long KTABLE_REFRESH_TIME = TimeSpan.FromSeconds(30).Ticks;
 
         public const int PublicDHTPort = 6881;
-        public const int KTableSize = 2048;
+        public const int KTableSize = 8192;
 
         private long fLastNodesUpdateTime;
         private long fLastRefreshTime;
@@ -153,8 +153,8 @@ namespace GKNet.DHT
                         }
                     } else {
                         // search
-                        // bucket = 32 - significantly increases the speed and reliability of peers discovery
-                        var nodes = fRoutingTable.GetClosest(fSearchInfoHash.Data, 32);
+                        // bucket = 64 - significantly increases the speed and reliability of peers discovery
+                        var nodes = fRoutingTable.GetClosest(fSearchInfoHash.Data, 64);
 
 #if DEBUG_DHT_INTERNALS
                         fLogger.WriteDebug("RoutingTable size: {0}", fRoutingTable.Count);

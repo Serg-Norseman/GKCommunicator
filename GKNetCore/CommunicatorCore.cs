@@ -428,7 +428,9 @@ namespace GKNet
                 if (!holePunch) {
                     fDHTClient.SendPingQuery(peer.EndPoint, true);
                 } else {
-                    for (int i = 0; i < 10; i++) {
+                    // Adaptive Hole Punching with Exponential Packet Increasing
+                    int packetCount = Math.Min(peer.PingTries + 1, 20); // maximum 20 packages
+                    for (int i = 0; i < packetCount; i++) {
                         fDHTClient.SendPingQuery(peer.EndPoint, false);
                     }
                 }

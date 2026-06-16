@@ -38,25 +38,29 @@ namespace GKNet.STUN
 
                 fLogger.WriteInfo("Local Endpoint: " + socket.LocalEndPoint);
 
-                STUN_Result result = STUN_Client.Query("stun1.l.google.com", 19302, socket);
-                if (result.NetType == STUN_NetType.UdpBlocked) {
-                    foreach (var item in STUNProviders) {
+                STUN_Result result = null;
+                // Priority servers first
+                foreach (var item in STUNProviders) {
+                    try {
                         var res = STUN_Client.Query(item.Address, item.Port, socket);
-                        if (res.NetType != STUN_NetType.UdpBlocked) {
+                        if (res != null && res.NetType != STUN_NetType.UdpBlocked) {
                             result = res;
                             break;
                         }
+                    } catch {
+                        // Continue with other servers on error
+                        continue;
                     }
                 }
 
-                fLogger.WriteInfo("NAT Type: " + result.NetType);
-                if (result.NetType != STUN_NetType.UdpBlocked) {
+                fLogger.WriteInfo("NAT Type: " + (result?.NetType ?? STUN_NetType.UdpBlocked));
+                if (result?.NetType != STUN_NetType.UdpBlocked && result?.PublicEndPoint != null) {
                     fLogger.WriteInfo("Public Endpoint: " + result.PublicEndPoint);
                 }
 
                 fLogger.WriteInfo("STUN detecting finished");
 
-                return result;
+                return result ?? new STUN_Result(STUN_NetType.UdpBlocked, null);
             }
         }
 
@@ -73,6 +77,16 @@ namespace GKNet.STUN
         }
 
         private static readonly STUNProvider[] STUNProviders = new STUNProvider[] {
+            // Priority servers (Google, Cloudflare and other reliable ones)
+            new STUNProvider("stun.l.google.com",19302),
+            new STUNProvider("stun1.l.google.com",19302),
+            new STUNProvider("stun2.l.google.com",19302),
+            new STUNProvider("stun3.l.google.com",19302),
+            new STUNProvider("stun4.l.google.com",19302),
+            new STUNProvider("stun.cloudflare.com",3478),
+            new STUNProvider("stun.stunprotocol.org",3478),
+            new STUNProvider("stun.voip.blackberry.com",3478),
+            // Backup servers
             new STUNProvider("iphone-stun.strato-iphone.de",3478),
             new STUNProvider("numb.viagenie.ca",3478),
             new STUNProvider("sip1.lakedestiny.cordiaip.com",3478),
@@ -185,7 +199,6 @@ namespace GKNet.STUN
             new STUNProvider("stun.kaznpu.kz",3478),
             new STUNProvider("stun.kiwilink.co.nz",3478),
             new STUNProvider("stun.kuaibo.com",3478),
-            new STUNProvider("stun.l.google.com",19302),
             new STUNProvider("stun.lamobo.org",3478),
             new STUNProvider("stun.levigo.de",3478),
             new STUNProvider("stun.lindab.com",3478),
@@ -266,7 +279,6 @@ namespace GKNet.STUN
             new STUNProvider("stun.spoiltheprincess.com",3478),
             new STUNProvider("stun.srce.hr",3478),
             new STUNProvider("stun.ssl7.net",3478),
-            new STUNProvider("stun.stunprotocol.org",3478),
             new STUNProvider("stun.swissquote.com",3478),
             new STUNProvider("stun.t-online.de",3478),
             new STUNProvider("stun.talks.by",3478),
@@ -296,7 +308,6 @@ namespace GKNet.STUN
             new STUNProvider("stun.vodafone.ro",3478),
             new STUNProvider("stun.voicetrading.com",3478),
             new STUNProvider("stun.voip.aebc.com",3478),
-            new STUNProvider("stun.voip.blackberry.com",3478),
             new STUNProvider("stun.voip.eutelia.it",3478),
             new STUNProvider("stun.voiparound.com",3478),
             new STUNProvider("stun.voipblast.com",3478),
@@ -332,10 +343,6 @@ namespace GKNet.STUN
             new STUNProvider("stun.zepter.ru",3478),
             new STUNProvider("stun.zoiper.com",3478),
             new STUNProvider("stun1.faktortel.com.au",3478),
-            new STUNProvider("stun1.l.google.com",19302),
-            new STUNProvider("stun2.l.google.com",19302),
-            new STUNProvider("stun3.l.google.com",19302),
-            new STUNProvider("stun4.l.google.com",19302),
             new STUNProvider("stun.zoiper.com",3478)
         };
     }
