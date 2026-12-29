@@ -1,4 +1,4 @@
-﻿/*
+/*
  *  "GKCommunicator", the chat and bulletin board of the genealogical network.
  *  Copyright (C) 2018-2022 by Sergey V. Zhdanovskih.
  *
@@ -113,10 +113,32 @@ namespace GKNet
 
         public static string GetAppDataPath()
         {
-            var path = GetAppPath() + ".." + Path.DirectorySeparatorChar + "appdata" + Path.DirectorySeparatorChar;
+            string path;
+            if (IsLinux()) {
+                string appData = Environment.GetFolderPath(Environment.SpecialFolder.ApplicationData);
+                if (string.IsNullOrEmpty(appData)) {
+                    string home = Environment.GetFolderPath(Environment.SpecialFolder.UserProfile);
+                    appData = Path.Combine(home, ".config");
+                }
+                path = Path.Combine(Path.Combine(appData, "gedkeeper"), "appdata") + Path.DirectorySeparatorChar;
+            } else {
+                path = GetAppPath() + ".." + Path.DirectorySeparatorChar + "appdata" + Path.DirectorySeparatorChar;
+            }
+
             if (!Directory.Exists(path))
                 Directory.CreateDirectory(path); 
             return path;
+        }
+
+        private static bool IsLinux()
+        {
+#if NETSTANDARD2_0_OR_GREATER || NETCOREAPP
+            return System.Runtime.InteropServices.RuntimeInformation.IsOSPlatform(
+                System.Runtime.InteropServices.OSPlatform.Linux);
+#else
+            int p = (int)Environment.OSVersion.Platform;
+            return (p == 4 || p == 128) && !Directory.Exists("/Applications");
+#endif
         }
 
         public static void LoadExtFile(string fileName)
